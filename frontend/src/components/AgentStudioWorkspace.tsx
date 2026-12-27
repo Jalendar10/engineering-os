@@ -312,15 +312,29 @@ export function AgentStudioWorkspace() {
               </button>
             )}
           </div>
-          {checkpoints.map((c) => (
-            <div key={c.id} className="bg-slate-950 border border-slate-800 rounded p-3 space-y-1">
-              <div className="flex justify-between font-semibold">
-                <span>Step {c.step_index + 1}: {c.node_label}</span>
-                <span className="text-emerald-300">{c.duration_ms}ms · {c.data_origin}</span>
-              </div>
-              <pre className="text-[10px] font-mono text-slate-400 overflow-x-auto">{JSON.stringify({ args: c.tool_args, result: c.tool_result }, null, 2)}</pre>
-            </div>
-          ))}
+          {(() => {
+            const totalMs = Math.max(checkpoints.reduce((acc, cp) => acc + Number(cp.duration_ms || 0), 0), 1);
+            let offset = 0;
+            return checkpoints.map((c) => {
+              const dur = Number(c.duration_ms || 0);
+              const startMs = offset;
+              offset += dur;
+              const leftPct = (startMs / totalMs) * 100;
+              const widthPct = Math.max((dur / totalMs) * 100, 3);
+              return (
+                <div key={c.id} className="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-1.5">
+                  <div className="flex justify-between font-semibold">
+                    <span>Step {c.step_index + 1}: {c.node_label}</span>
+                    <span className="font-mono text-emerald-300">+{startMs.toFixed(0)}ms · {dur}ms · {c.data_origin}</span>
+                  </div>
+                  <div className="h-2 bg-slate-900 rounded overflow-hidden relative">
+                    <div className="absolute top-0 bottom-0 bg-indigo-500 rounded" style={{ left: `${leftPct}%`, width: `${widthPct}%` }} />
+                  </div>
+                  <pre className="text-[10px] font-mono text-slate-400 overflow-x-auto">{JSON.stringify({ args: c.tool_args, result: c.tool_result }, null, 2)}</pre>
+                </div>
+              );
+            });
+          })()}
         </div>
       )}
 

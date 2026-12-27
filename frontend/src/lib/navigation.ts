@@ -1,38 +1,52 @@
+export type NavGroup = "Build" | "Observe" | "Connect" | "Evaluate" | "Operate";
+
 export interface NavItem {
   id: string;
   label: string;
   code: string;
-  category: "Core" | "Engineering" | "AI & Data" | "Operations" | "Enterprise";
+  group: NavGroup;
+  fdeCore?: boolean;
 }
 
+export const NAV_GROUPS: NavGroup[] = ["Build", "Observe", "Connect", "Evaluate", "Operate"];
+
 export const NAV_ITEMS: NavItem[] = [
-  { id: "project-studio", code: "00", label: "Project Workspace", category: "Core" },
-  { id: "visual-studio", code: "01", label: "Visual Studio", category: "Core" },
-  { id: "command-center", code: "02", label: "Command Center", category: "Core" },
-  { id: "custom-dashboards", code: "03", label: "Custom Dashboards", category: "Core" },
-  { id: "business", code: "04", label: "Business", category: "Core" },
-  { id: "projects", code: "05", label: "Projects", category: "Core" },
-  { id: "architecture", code: "06", label: "Architecture", category: "Engineering" },
-  { id: "services", code: "07", label: "Services", category: "Engineering" },
-  { id: "development", code: "08", label: "Development", category: "Engineering" },
-  { id: "agents", code: "09", label: "AI Agents", category: "AI & Data" },
-  { id: "ai-observability", code: "10", label: "AI Observability", category: "AI & Data" },
-  { id: "apis", code: "11", label: "APIs", category: "Engineering" },
-  { id: "databases", code: "12", label: "Databases", category: "AI & Data" },
-  { id: "lineage", code: "13", label: "Data Lineage", category: "AI & Data" },
-  { id: "infrastructure", code: "14", label: "Infrastructure", category: "Operations" },
-  { id: "observability", code: "15", label: "Observability", category: "Operations" },
-  { id: "testing", code: "16", label: "Testing", category: "Engineering" },
-  { id: "deployments", code: "17", label: "Deployments", category: "Operations" },
-  { id: "incidents", code: "18", label: "Incidents", category: "Operations" },
-  { id: "people", code: "19", label: "People", category: "Enterprise" },
-  { id: "governance", code: "20", label: "Governance", category: "Enterprise" },
-  { id: "finops", code: "21", label: "FinOps", category: "Enterprise" },
-  { id: "knowledge", code: "22", label: "Knowledge", category: "Enterprise" },
-  { id: "integrations", code: "23", label: "Integrations", category: "Enterprise" },
-  { id: "connection-hub", code: "24", label: "Connection Hub", category: "Enterprise" },
-  { id: "plugins", code: "25", label: "Plugins & SDK", category: "Enterprise" },
-  { id: "model-studio", code: "26", label: "Model Studio", category: "AI & Data" },
-  { id: "agent-studio", code: "27", label: "Agent Studio", category: "AI & Data" },
-  { id: "settings", code: "28", label: "Settings", category: "Enterprise" },
+  // Build & Design (LangGraph Studio style)
+  { id: "project-studio", code: "PW", label: "Project Workspace", group: "Build", fdeCore: true },
+  { id: "agent-studio", code: "AS", label: "Agent Studio", group: "Build", fdeCore: true },
+  { id: "visual-studio", code: "VS", label: "Visual Studio", group: "Build", fdeCore: true },
+  { id: "architecture", code: "AR", label: "System Architecture", group: "Build" },
+  { id: "model-studio", code: "MS", label: "Model Studio", group: "Build", fdeCore: true },
+  { id: "custom-dashboards", code: "CD", label: "Custom Dashboards", group: "Build", fdeCore: true },
+
+  // Observe (LangSmith Tracing & Latency ms)
+  { id: "ai-observability", code: "AT", label: "LLM Traces & Latency", group: "Observe", fdeCore: true },
+  { id: "observability", code: "DT", label: "Distributed Traces", group: "Observe", fdeCore: true },
+  { id: "incidents", code: "IN", label: "Incidents", group: "Observe" },
+
+  // Connect (All DBs, Apps, MCP & Plugins)
+  { id: "connection-hub", code: "CH", label: "Connection Hub", group: "Connect", fdeCore: true },
+  { id: "databases", code: "DB", label: "Database Studio", group: "Connect", fdeCore: true },
+  { id: "lineage", code: "DL", label: "Data Lineage", group: "Connect" },
+  { id: "plugins", code: "PL", label: "Plugins & SDK", group: "Connect", fdeCore: true },
+  { id: "apis", code: "AP", label: "API Catalog", group: "Connect" },
+  { id: "integrations", code: "AW", label: "Discovery & Auto-Flow", group: "Connect" },
+
+  // Evaluate & Govern
+  { id: "testing", code: "TE", label: "Testing & RTM", group: "Evaluate" },
+  { id: "governance", code: "GV", label: "Governance & Audit", group: "Evaluate" },
+  { id: "business", code: "BL", label: "Business Rules", group: "Evaluate" },
+
+  // Operate & Manage
+  { id: "command-center", code: "CC", label: "Command Center", group: "Operate", fdeCore: true },
+  { id: "services", code: "SV", label: "Services", group: "Operate" },
+  { id: "development", code: "DV", label: "Source & Repos", group: "Operate" },
+  { id: "deployments", code: "DP", label: "Deployments (DORA)", group: "Operate" },
+  { id: "infrastructure", code: "IF", label: "Infrastructure", group: "Operate" },
+  { id: "finops", code: "FN", label: "FinOps & Cost", group: "Operate" },
+  { id: "projects", code: "PM", label: "Projects & Sprints", group: "Operate" },
+  { id: "people", code: "PE", label: "People & Teams", group: "Operate" },
+  { id: "knowledge", code: "KN", label: "Knowledge & Docs", group: "Operate" },
+  { id: "agents", code: "AF", label: "Agent Fleet", group: "Operate" },
+  { id: "settings", code: "ST", label: "Settings", group: "Operate" },
 ];

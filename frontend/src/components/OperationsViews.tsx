@@ -361,16 +361,37 @@ export function AgentsAndObservabilityView({ mode }: { mode: "agents" | "ai-obse
                 <div><div className="text-[10px] text-slate-500">Eval</div><div className="font-semibold text-emerald-300">{selectedExec.eval_score}</div></div>
               </div>
               <div className="text-xs text-slate-300 bg-slate-950 p-3 rounded border border-slate-800">{selectedExec.decision_summary}</div>
-              <div className="space-y-1.5">
-                {(selectedExec.steps || []).map((st: any, idx: number) => (
-                  <div key={idx} className="bg-slate-950 border border-slate-800 rounded px-3 py-2 flex items-center justify-between text-xs">
-                    <div>
-                      <span className="font-semibold text-indigo-300 mr-2">{idx + 1}. {st.step}</span>
-                      <span className="text-slate-300">{st.detail}</span>
-                    </div>
-                    <span className="font-mono text-slate-400">{st.duration_ms}ms</span>
-                  </div>
-                ))}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-400">
+                  <span>LangSmith-Style Request Data Flow (ms)</span>
+                  <span>Total: {selectedExec.total_latency_ms}ms</span>
+                </div>
+                {(() => {
+                  const steps = selectedExec.steps || [];
+                  const totalMs = Math.max(steps.reduce((acc: number, s: any) => acc + Number(s.duration_ms || 0), 0), 1);
+                  let offset = 0;
+                  return steps.map((st: any, idx: number) => {
+                    const dur = Number(st.duration_ms || 0);
+                    const startMs = offset;
+                    offset += dur;
+                    const leftPct = (startMs / totalMs) * 100;
+                    const widthPct = Math.max((dur / totalMs) * 100, 3);
+                    return (
+                      <div key={idx} className="bg-slate-950 border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="font-semibold text-indigo-300 mr-2">{idx + 1}. {st.step}</span>
+                            <span className="text-slate-300">{st.detail}</span>
+                          </div>
+                          <span className="font-mono text-emerald-300">+{startMs.toFixed(0)}ms · {dur}ms</span>
+                        </div>
+                        <div className="h-2 bg-slate-900 rounded overflow-hidden relative">
+                          <div className="absolute top-0 bottom-0 bg-indigo-500 rounded" style={{ left: `${leftPct}%`, width: `${widthPct}%` }} />
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             </>
           )}

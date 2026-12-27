@@ -178,19 +178,42 @@ export function IntegrationHubView() {
       )}
 
       {screen === "add" && (
-        <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 max-w-xl space-y-3 text-xs">
-          <div className="text-sm font-semibold flex items-center gap-1.5"><Plus className="w-4 h-4 text-indigo-400" /> Add New Connection</div>
-          <input value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Connection Name (e.g. Jira Engineering)" className="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2" />
-          <div className="grid grid-cols-3 gap-2">
-            <input value={cProvider} onChange={(e) => setCProvider(e.target.value)} placeholder="Provider" className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5" />
-            <select value={cProtocol} onChange={(e) => setCProtocol(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5">
-              {hub.protocols.map((p: string) => <option key={p} value={p}>{p}</option>)}
-            </select>
-            <select value={cScope} onChange={(e) => setCScope(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5">
-              {hub.scopes.map((s: string) => <option key={s} value={s}>{s}</option>)}
-            </select>
+        <div className="space-y-4 text-xs">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="text-sm font-semibold">One-Click Database, Cloud & App Templates (FDE Quick Connect)</div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {(hub.provider_templates || []).map((tpl: any) => (
+                <button
+                  key={tpl.provider}
+                  onClick={() => {
+                    setCName(`${tpl.provider} (${tpl.category})`);
+                    setCProvider(tpl.provider);
+                    setCProtocol(tpl.protocol);
+                  }}
+                  className="text-left p-2.5 rounded-lg bg-slate-950 hover:bg-indigo-950/60 border border-slate-800 hover:border-indigo-600"
+                >
+                  <div className="font-semibold text-slate-100">{tpl.provider}</div>
+                  <div className="text-[10px] text-slate-400">{tpl.category} · {tpl.protocol}</div>
+                  <div className="text-[10px] text-indigo-300">{tpl.default_auth}</div>
+                </button>
+              ))}
+            </div>
           </div>
-          <button onClick={addConnection} className="px-4 py-2 rounded bg-indigo-600 hover:bg-indigo-500 font-semibold">Authenticate & Connect</button>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 max-w-xl space-y-3">
+            <div className="text-sm font-semibold flex items-center gap-1.5"><Plus className="w-4 h-4 text-indigo-400" /> Configure & Connect</div>
+            <input value={cName} onChange={(e) => setCName(e.target.value)} placeholder="Connection Name (e.g. Snowflake Analytics)" className="w-full bg-slate-950 border border-slate-700 rounded px-3 py-2" />
+            <div className="grid grid-cols-3 gap-2">
+              <input value={cProvider} onChange={(e) => setCProvider(e.target.value)} placeholder="Provider" className="bg-slate-950 border border-slate-700 rounded px-3 py-1.5" />
+              <select value={cProtocol} onChange={(e) => setCProtocol(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5">
+                {hub.protocols.map((p: string) => <option key={p} value={p}>{p}</option>)}
+              </select>
+              <select value={cScope} onChange={(e) => setCScope(e.target.value)} className="bg-slate-950 border border-slate-700 rounded px-2 py-1.5">
+                {hub.scopes.map((s: string) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+            <button onClick={addConnection} className="px-4 py-2 rounded bg-indigo-600 hover:bg-indigo-500 font-semibold">Authenticate & Connect</button>
+          </div>
         </div>
       )}
 

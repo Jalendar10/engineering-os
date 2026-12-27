@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, Sparkles, LogOut, Sun, Moon, Layers, Shield } from "lucide-react";
+import { Search, Sparkles, LogOut, Sun, Moon, Layers, Shield, ChevronDown, ChevronRight, Compass } from "lucide-react";
 import { apiFetch, clearToken, getToken, setToken } from "@/lib/api";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { NAV_GROUPS, NAV_ITEMS, NavGroup } from "@/lib/navigation";
 import { CopilotPanel } from "@/components/CopilotPanel";
 import { CommandPalette } from "@/components/CommandPalette";
 import { EntityDetailModal } from "@/components/EntityDetailModal";
@@ -48,11 +48,13 @@ export default function EngineeringOSPage() {
   const [password, setPassword] = useState("EngineeringOS!2026");
   const [loginError, setLoginError] = useState<string | null>(null);
 
-  const [activeModule, setActiveModule] = useState("visual-studio");
-  const [copilotOpen, setCopilotOpen] = useState(true);
+  const [activeModule, setActiveModule] = useState("project-studio");
+  const [copilotOpen, setCopilotOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [inspectTarget, setInspectTarget] = useState<{ id: string; label: string } | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [fdeOnly, setFdeOnly] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const token = getToken();
@@ -263,23 +265,53 @@ export default function EngineeringOSPage() {
       </header>
 
       <div className="flex-1 flex overflow-hidden">
-        <nav className="w-56 border-r border-slate-800 bg-slate-900/70 overflow-y-auto p-2 space-y-0.5 shrink-0">
-          {NAV_ITEMS.map((item) => (
+        <nav className="w-60 border-r border-slate-800 bg-slate-900/80 overflow-y-auto p-2.5 space-y-3 shrink-0">
+          <div className="flex items-center justify-between px-1.5">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Workspace</span>
             <button
-              key={item.id}
-              onClick={() => setActiveModule(item.id)}
-              className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2 transition ${
-                activeModule === item.id
-                  ? "bg-indigo-600 text-white font-medium"
-                  : "text-slate-300 hover:bg-slate-800/80"
+              onClick={() => setFdeOnly((v) => !v)}
+              className={`px-2 py-0.5 rounded text-[10px] font-semibold inline-flex items-center gap-1 border ${
+                fdeOnly ? "bg-indigo-600/20 border-indigo-500 text-indigo-300" : "bg-slate-950 border-slate-800 text-slate-400"
               }`}
+              title="Toggle Forward Deployed Engineer (FDE) Essential Modules"
             >
-              <span className={`font-mono text-[10px] ${activeModule === item.id ? "text-indigo-200" : "text-slate-500"}`}>
-                {item.code}
-              </span>
-              <span className="truncate">{item.label}</span>
+              <Compass className="w-3 h-3" /> {fdeOnly ? "FDE Focus" : "All"}
             </button>
-          ))}
+          </div>
+
+          {NAV_GROUPS.map((grp: NavGroup) => {
+            const items = NAV_ITEMS.filter((i) => i.group === grp && (!fdeOnly || i.fdeCore));
+            if (items.length === 0) return null;
+            const isCollapsed = Boolean(collapsedGroups[grp]);
+            return (
+              <div key={grp} className="space-y-0.5">
+                <button
+                  onClick={() => setCollapsedGroups((c) => ({ ...c, [grp]: !c[grp] }))}
+                  className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 hover:text-slate-200"
+                >
+                  <span>{grp}</span>
+                  {isCollapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                </button>
+                {!isCollapsed &&
+                  items.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => setActiveModule(item.id)}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-2 transition ${
+                        activeModule === item.id
+                          ? "bg-indigo-600 text-white font-medium shadow-sm"
+                          : "text-slate-300 hover:bg-slate-800/80"
+                      }`}
+                    >
+                      <span className={`font-mono text-[9.5px] px-1 py-0.5 rounded ${activeModule === item.id ? "bg-indigo-500 text-white" : "bg-slate-950 text-slate-500"}`}>
+                        {item.code}
+                      </span>
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
         </nav>
 
         <main className="flex-1 overflow-y-auto p-5">{renderActiveModule()}</main>

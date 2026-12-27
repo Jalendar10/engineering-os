@@ -18,6 +18,28 @@ PROTOCOLS = [
     "Event Stream", "A2A", "Browser Automation", "Custom Plugin",
 ]
 
+DB_ENGINES = [
+    "PostgreSQL", "MySQL", "SQL Server", "Oracle", "MongoDB",
+    "Redis", "Snowflake", "Databricks", "BigQuery", "Elasticsearch", "pgvector / Qdrant",
+]
+
+PROVIDER_TEMPLATES = [
+    {"provider": "PostgreSQL", "category": "Database", "protocol": "Database Driver", "default_auth": "IAM / Password"},
+    {"provider": "MySQL", "category": "Database", "protocol": "Database Driver", "default_auth": "TLS + Password"},
+    {"provider": "Snowflake", "category": "Database", "protocol": "Database Driver", "default_auth": "Key-Pair / OAuth"},
+    {"provider": "MongoDB", "category": "Database", "protocol": "Database Driver", "default_auth": "SCRAM / Atlas IAM"},
+    {"provider": "Redis", "category": "Database", "protocol": "Database Driver", "default_auth": "ACL Token"},
+    {"provider": "BigQuery", "category": "Database", "protocol": "Native SDK", "default_auth": "GCP Service Account"},
+    {"provider": "GitHub", "category": "Development", "protocol": "REST", "default_auth": "OAuth 2.0 App"},
+    {"provider": "Jira", "category": "Project", "protocol": "REST", "default_auth": "OAuth 2.0"},
+    {"provider": "Slack", "category": "Messaging", "protocol": "Webhook", "default_auth": "OAuth 2.0 Bot"},
+    {"provider": "Google Drive", "category": "Knowledge", "protocol": "REST", "default_auth": "OAuth 2.0"},
+    {"provider": "AWS", "category": "Cloud", "protocol": "Native SDK", "default_auth": "IAM Role (STS)"},
+    {"provider": "GCP", "category": "Cloud", "protocol": "Native SDK", "default_auth": "Workload Identity"},
+    {"provider": "Azure", "category": "Cloud", "protocol": "Native SDK", "default_auth": "Entra ID"},
+    {"provider": "MCP Server", "category": "AI / Tools", "protocol": "MCP", "default_auth": "mTLS + Token"},
+]
+
 ACTION_CLASSES = [
     "read", "search", "analyze", "create", "update", "delete",
     "execute", "approve", "deploy", "publish", "send_externally",

@@ -415,9 +415,9 @@ def run_experiment(payload: ExperimentRunRequest, db: Session = Depends(get_db),
         "unchanged": 0,
         "regressions": [
             {
-                "example_id": (ds.examples_json[0]["example_id"] if ds.examples_json else "ex-1"),
+                "example_id": (ds.examples_json[-1]["example_id"] if ds.examples_json else "ex-1"),
                 "reason": "v2 omitted secondary dependency note",
-                "thread_id": ds.examples_json[0].get("source_thread_id") if ds.examples_json else None,
+                "thread_id": ds.examples_json[-1].get("source_thread_id") if ds.examples_json else None,
                 "responsible_node": "n-rec-agent",
             }
         ],
