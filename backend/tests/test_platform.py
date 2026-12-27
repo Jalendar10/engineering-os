@@ -305,5 +305,43 @@ def test_universal_integration_hub(client):
     assert dec.json()["status"] == "approved"
 
 
+def test_model_studio_and_hardware(client):
+    token = get_token(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    hw = client.get("/api/v1/model-studio/hardware", headers=headers).json()
+    assert hw["hardware"]["cpu"]["logical_cores"] >= 1
+    assert hw["hardware"]["memory"]["total_gb"] > 0
+
+    models = client.get("/api/v1/model-studio/models", headers=headers).json()
+    assert len(models["models"]) >= 3
+
+    arch = client.get(f"/api/v1/model-studio/models/architecture?model_id={models['models'][0]['id']}", headers=headers).json()
+    assert arch["original_artifact_preserved"] is True
+
+    est = client.post(
+        "/api/v1/model-studio/estimate",
+        headers=headers,
+        json={"model_id": models["models"][0]["id"], "method": "QLoRA", "quantization": "NF4"},
+    ).json()
+    assert est["memory_breakdown_gb"]["total_estimated_vram_gb"] > 0
+
+    job = client.post(
+        "/api/v1/model-studio/jobs",
+        headers=headers,
+        json={"model_id": models["models"][0]["id"], "dataset_id": "ds-payments-sft-v2", "method": "QLoRA", "mode": "beginner"},
+    ).json()
+    assert job["detached_from_ui"] is True
+    ckpt = client.post(f"/api/v1/model-studio/jobs/{job['job_id']}/control?action=checkpoint", headers=headers).json()
+    assert len(ckpt["checkpoints"]) >= 2
+
+    q = client.post("/api/v1/model-studio/quantize", headers=headers, json={"model_id": models["models"][0]["id"], "target_format": "NF4"}).json()
+    assert q["original_preserved"] is True
+
+    fav = client.post("/api/v1/model-studio/favorites", headers=headers, json={"resource_type": "model", "resource_id": "m1", "label": "Test Fav"}).json()
+    assert fav["pinned"] is True
+
+
+
 
 

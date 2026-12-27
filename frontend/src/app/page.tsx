@@ -36,6 +36,7 @@ import {
 import { VisualStudioWorkspace } from "@/components/VisualStudioWorkspace";
 import { PluginsEcosystemView } from "@/components/PluginsEcosystemView";
 import { IntegrationHubView } from "@/components/IntegrationHubView";
+import { ModelStudioView } from "@/components/ModelStudioView";
 
 export default function EngineeringOSPage() {
   const [user, setUser] = useState<any | null>(null);
@@ -194,6 +195,8 @@ export default function EngineeringOSPage() {
         return <IntegrationHubView />;
       case "plugins":
         return <PluginsEcosystemView />;
+      case "model-studio":
+        return <ModelStudioView />;
       default:
         return <GenericModuleView moduleId={activeModule} onInspectEntity={inspect} theme={theme} onToggleTheme={toggleTheme} />;
     }

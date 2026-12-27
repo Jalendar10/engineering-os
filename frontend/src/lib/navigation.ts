@@ -30,5 +30,6 @@ export const NAV_ITEMS: NavItem[] = [
   { id: "integrations", code: "21", label: "Integrations", category: "Enterprise" },
   { id: "connection-hub", code: "22", label: "Connection Hub", category: "Enterprise" },
   { id: "plugins", code: "23", label: "Plugins & SDK", category: "Enterprise" },
-  { id: "settings", code: "24", label: "Settings", category: "Enterprise" },
+  { id: "model-studio", code: "24", label: "Model Studio", category: "AI & Data" },
+  { id: "settings", code: "25", label: "Settings", category: "Enterprise" },
 ];
