@@ -28,8 +28,22 @@ from app.models.entities import (
     TraceSpan,
     WorkItem,
 )
+from app.models.project_workspace import (
+    AgentPatchProposal,
+    CustomDashboard,
+    DesignProject,
+    ProjectDiagramRevision,
+    ProjectMember,
+    Workspace,
+)
 
 __all__ = [
+    "Workspace",
+    "DesignProject",
+    "ProjectMember",
+    "ProjectDiagramRevision",
+    "AgentPatchProposal",
+    "CustomDashboard",
     "Organization",
     "Department",
     "Team",

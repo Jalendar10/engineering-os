@@ -37,6 +37,8 @@ import { VisualStudioWorkspace } from "@/components/VisualStudioWorkspace";
 import { PluginsEcosystemView } from "@/components/PluginsEcosystemView";
 import { IntegrationHubView } from "@/components/IntegrationHubView";
 import { ModelStudioView } from "@/components/ModelStudioView";
+import { ProjectWorkspaceView } from "@/components/ProjectWorkspaceView";
+import { CustomDashboardView } from "@/components/CustomDashboardView";
 
 export default function EngineeringOSPage() {
   const [user, setUser] = useState<any | null>(null);
@@ -153,10 +155,14 @@ export default function EngineeringOSPage() {
 
   function renderActiveModule() {
     switch (activeModule) {
+      case "project-studio":
+        return <ProjectWorkspaceView />;
       case "visual-studio":
         return <VisualStudioWorkspace />;
       case "command-center":
         return <CommandCenterView onInspectEntity={inspect} />;
+      case "custom-dashboards":
+        return <CustomDashboardView />;
       case "business":
         return <BusinessLogicView onInspectEntity={inspect} />;
       case "projects":

@@ -342,6 +342,128 @@ def test_model_studio_and_hardware(client):
     assert fav["pinned"] is True
 
 
+def test_acceptance_7_part_and_custom_dashboards(client):
+    admin_tok = get_token(client, "admin@engineeringos.dev")
+    viewer_tok = get_token(client, "viewer@engineeringos.dev")
+    headers = {"Authorization": f"Bearer {admin_tok}"}
+    v_headers = {"Authorization": f"Bearer {viewer_tok}"}
+
+    # 1. Create private project 'Payment Review' with no cloud credentials
+    ws = client.get("/api/v1/workspaces", headers=headers).json()[0]
+    proj = client.post(
+        f"/api/v1/workspaces/{ws['id']}/projects",
+        headers=headers,
+        json={"name": "Payment Review", "creation_source": "blank"},
+    ).json()
+    assert proj["visibility"] == "private"
+    assert proj["environment"] == "unbound"
+    pid = proj["id"]
+
+    pages = [{"id": "page-1", "name": "AWS Payment Review"}, {"id": "page-2", "name": "Azure & GCP Alternatives"}]
+    entities = [
+        {"id": "ent-ecs", "display_name": "Payment Service (ECS)", "kind": "ECS", "provider": "aws", "plugin_id": "com.engineeringos.official.aws-terraform", "owner": "Payments", "revision": 1},
+        {"id": "ent-rds", "display_name": "Payments DB (PostgreSQL)", "kind": "RDS", "provider": "aws", "plugin_id": "com.engineeringos.official.aws-terraform", "owner": "Payments", "revision": 1},
+        {"id": "ent-sqs", "display_name": "Payment Events (SQS)", "kind": "SQS", "provider": "aws", "plugin_id": "com.engineeringos.official.aws-terraform", "owner": "Payments", "revision": 1},
+        {"id": "ent-lambda", "display_name": "Risk Consumer (Lambda)", "kind": "Lambda", "provider": "aws", "plugin_id": "com.engineeringos.official.aws-terraform", "owner": "Risk", "revision": 1},
+        {"id": "ent-az", "display_name": "Azure Container Apps", "kind": "Container Apps", "provider": "azure", "plugin_id": "pack.azure", "owner": "Cloud", "revision": 1},
+        {"id": "ent-gcp", "display_name": "GCP Cloud Run", "kind": "Cloud Run", "provider": "gcp", "plugin_id": "pack.gcp", "owner": "Cloud", "revision": 1},
+    ]
+    occurrences = [
+        {"id": "occ-ecs", "entity_id": "ent-ecs", "page_id": "page-1", "layer_id": "system", "x": 60, "y": 100, "width": 160, "height": 58},
+        {"id": "occ-sqs", "entity_id": "ent-sqs", "page_id": "page-1", "layer_id": "system", "x": 280, "y": 100, "width": 160, "height": 58},
+        {"id": "occ-lambda", "entity_id": "ent-lambda", "page_id": "page-1", "layer_id": "system", "x": 500, "y": 100, "width": 160, "height": 58},
+        {"id": "occ-az", "entity_id": "ent-az", "page_id": "page-2", "layer_id": "system", "x": 80, "y": 100, "width": 160, "height": 58},
+        {"id": "occ-gcp", "entity_id": "ent-gcp", "page_id": "page-2", "layer_id": "system", "x": 300, "y": 100, "width": 160, "height": 58},
+    ]
+    relationships = [
+        {"id": "rel-1", "page_id": "page-1", "source_occ_id": "occ-ecs", "target_occ_id": "occ-sqs", "label": "PaymentCreated", "kind": "event"},
+        {"id": "rel-2", "page_id": "page-1", "source_occ_id": "occ-sqs", "target_occ_id": "occ-lambda", "label": "Trigger", "kind": "event"},
+    ]
+    mappings = [
+        {"id": "map-amt", "source_field": "POST /payments.amount", "source_type": "DECIMAL(18,2)", "operation": "Parse exact decimal", "target_field": "payments.amount", "target_type": "DECIMAL(18,2)"}
+    ]
+    save_res = client.put(
+        f"/api/v1/projects/{pid}/canvas",
+        headers=headers,
+        json={"pages": pages, "entities": entities, "occurrences": occurrences, "relationships": relationships, "layers": [], "mappings": mappings},
+    )
+    assert save_res.status_code == 200
+
+    # 2. Left join preview (no FK / no DDL)
+    jp = client.post(
+        f"/api/v1/projects/{pid}/database/join-preview",
+        headers=headers,
+        json={"left_table": "customers", "left_col": "id", "right_table": "payments", "right_col": "customer_id", "join_type": "LEFT JOIN"},
+    ).json()
+    assert jp["ddl_executed"] is False
+    assert jp["foreign_key_created"] is False
+    assert "LEFT JOIN payments" in jp["sql_preview"]
+
+    # 3. Precision change impact report
+    imp = client.post(
+        f"/api/v1/projects/{pid}/mapping/impact",
+        headers=headers,
+        json={"field_name": "payments.amount", "new_spec": "DECIMAL(18,4)"},
+    ).json()
+    assert imp["affected_mappings_count"] >= 1
+    assert len(imp["affected_tests"]) >= 1
+
+    # 4. Select Lambda and run Explain (missing repo & telemetry links marked)
+    exp = client.post(
+        f"/api/v1/projects/{pid}/agents/run",
+        headers=headers,
+        json={"agent_type": "explain", "selected_entity_id": "ent-lambda"},
+    ).json()
+    assert len(exp["missing_evidence"]) >= 2
+
+    # 5. Mapping agent -> viewer cannot apply patch -> admin accepts 1, rejects 1, reload verifies
+    mp = client.post(f"/api/v1/projects/{pid}/agents/run", headers=headers, json={"agent_type": "mapping"}).json()
+    patch_id = mp["patch_id"]
+    op0, op1 = mp["proposed_ops"][0]["op_id"], mp["proposed_ops"][1]["op_id"]
+
+    viewer_attempt = client.post(
+        f"/api/v1/projects/{pid}/patches/{patch_id}/apply",
+        headers=v_headers,
+        json={"accepted_op_ids": [op0], "rejected_op_ids": [op1]},
+    )
+    assert viewer_attempt.status_code == 403
+
+    applied = client.post(
+        f"/api/v1/projects/{pid}/patches/{patch_id}/apply",
+        headers=headers,
+        json={"accepted_op_ids": [op0], "rejected_op_ids": [op1]},
+    ).json()
+    assert applied["patch_status"] == "applied"
+    reloaded = client.get(f"/api/v1/projects/{pid}", headers=headers).json()
+    assert len(reloaded["revision"]["mappings"]) == 2
+
+    # 6. Disable AWS plugin, reopen diagram, restore plugin, verify IDs & connections survive
+    client.post("/api/v1/plugins/com.engineeringos.official.aws-terraform/lifecycle?action=disable", headers=headers)
+    shp_disabled = client.get(f"/api/v1/projects/{pid}/shapes", headers=headers).json()
+    assert shp_disabled["libraries"]["aws"]["enabled"] is False
+    reopened = client.get(f"/api/v1/projects/{pid}", headers=headers).json()
+    assert len(reopened["revision"]["relationships"]) == 2
+    client.post("/api/v1/plugins/com.engineeringos.official.aws-terraform/lifecycle?action=enable", headers=headers)
+
+    # 7. Export & reimport .drawio XML round trip
+    exp_xml = client.get(f"/api/v1/projects/{pid}/export/drawio", headers=headers).json()
+    assert "<mxfile" in exp_xml["xml"]
+    reimp = client.post(f"/api/v1/projects/{pid}/import/drawio", headers=headers, json={"xml": exp_xml["xml"]}).json()
+    assert reimp["pages"] == 2
+    assert reimp["nodes"] == 5
+    assert reimp["connections"] == 2
+
+    # Custom Dashboards
+    dash = client.post(
+        "/api/v1/dashboards",
+        headers=headers,
+        json={"name": "Payment Review KPIs", "widgets": [{"id": "w1", "type": "bar", "title": "Costs", "datasource": "service_costs", "span": 2}]},
+    )
+    assert dash.status_code == 200
+    assert len(client.get("/api/v1/dashboards", headers=headers).json()) >= 1
+
+
+
 
 
 
