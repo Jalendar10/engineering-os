@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, modules, platform, visual_studio, workflows
+from app.api.v1 import auth, integration_hub, modules, platform, plugins, visual_studio, workflows
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine
 from app.core.logging import logger
@@ -43,6 +43,8 @@ app.include_router(platform.router, prefix="/api/v1")
 app.include_router(modules.router, prefix="/api/v1")
 app.include_router(workflows.router, prefix="/api/v1")
 app.include_router(visual_studio.router, prefix="/api/v1")
+app.include_router(plugins.router, prefix="/api/v1")
+app.include_router(integration_hub.router, prefix="/api/v1")
 
 
 @app.get("/health")

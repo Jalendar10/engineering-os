@@ -225,3 +225,85 @@ def test_visual_engineering_engine(client):
     assert len(dod.json()["conditions"]) == 10
 
 
+def test_plugin_ecosystem(client):
+    token = get_token(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    cat = client.get("/api/v1/plugins/catalog", headers=headers).json()
+    assert len(cat["plugin_types"]) == 20
+    assert len(cat["plugins"]) >= 4
+
+    # Install & disable community plugin
+    pid = "com.engineeringos.community.figma-sync"
+    inst = client.post(f"/api/v1/plugins/{pid}/lifecycle?action=install", headers=headers)
+    assert inst.status_code == 200
+    assert inst.json()["installed"] is True
+
+    dis = client.post(f"/api/v1/plugins/{pid}/lifecycle?action=emergency_disable", headers=headers)
+    assert dis.status_code == 200
+    assert dis.json()["circuit_breaker"] == "open"
+
+    # AI Plugin Builder
+    ai_p = client.post(
+        "/api/v1/plugins/ai-builder",
+        headers=headers,
+        json={"prompt": "Create a Kafka layer plugin with database schema validation"},
+    )
+    assert ai_p.status_code == 200
+    assert ai_p.json()["validation"]["manifest_valid"] is True
+    assert "plugin.yaml" in ai_p.json()["generated_files"]
+
+    # Universal Connector Builder
+    conn = client.post(
+        "/api/v1/plugins/connector-builder",
+        headers=headers,
+        json={"name": "Grafana Metrics", "protocol": "REST / OpenAPI", "adapter": "grafana"},
+    )
+    assert conn.status_code == 200
+    assert conn.json()["ecosystem_adapter"] == "grafana"
+
+    # Typed Event Bus
+    ev = client.post(
+        "/api/v1/plugins/events/emit",
+        headers=headers,
+        json={"topic": "architecture.updated", "payload": {"node": "ecs"}},
+    )
+    assert ev.status_code == 200
+    assert ev.json()["status"] == "dispatched"
+
+
+def test_universal_integration_hub(client):
+    token = get_token(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    ov = client.get("/api/v1/hub/overview", headers=headers).json()
+    assert len(ov["connections"]) >= 3
+    assert len(ov["tools"]) >= 4
+
+    # Invoke low-risk tool via gateway with sensitive field redaction
+    gw_ok = client.post(
+        "/api/v1/hub/gateway/invoke",
+        headers=headers,
+        json={"agent_id": "AGT-ARCH-01", "tool_id": "tool-pg-schema", "inputs": {"token": "abc123", "table": "tx"}},
+    )
+    assert gw_ok.status_code == 200
+    assert gw_ok.json()["sanitized_input"]["token"] == "***REDACTED***"
+
+    # Invoke high-risk tool -> goes to Approval Inbox -> Approve
+    gw_apr = client.post(
+        "/api/v1/hub/gateway/invoke",
+        headers=headers,
+        json={"agent_id": "AGT-ARCH-01", "tool_id": "tool-gh-pr-merge", "inputs": {"pr": 42}},
+    )
+    assert gw_apr.status_code == 200
+    assert gw_apr.json()["status"] == "awaiting_approval"
+
+    ov2 = client.get("/api/v1/hub/overview", headers=headers).json()
+    apr_id = ov2["approval_inbox"][0]["approval_id"]
+    dec = client.post(f"/api/v1/hub/approvals/{apr_id}/decide?decision=approved", headers=headers)
+    assert dec.status_code == 200
+    assert dec.json()["status"] == "approved"
+
+
+
+

@@ -34,6 +34,8 @@ import {
   KnowledgeView,
 } from "@/components/EnterpriseModules";
 import { VisualStudioWorkspace } from "@/components/VisualStudioWorkspace";
+import { PluginsEcosystemView } from "@/components/PluginsEcosystemView";
+import { IntegrationHubView } from "@/components/IntegrationHubView";
 
 export default function EngineeringOSPage() {
   const [user, setUser] = useState<any | null>(null);
@@ -188,6 +190,10 @@ export default function EngineeringOSPage() {
         return <KnowledgeView />;
       case "integrations":
         return <IntegrationsAndWorkflowView />;
+      case "connection-hub":
+        return <IntegrationHubView />;
+      case "plugins":
+        return <PluginsEcosystemView />;
       default:
         return <GenericModuleView moduleId={activeModule} onInspectEntity={inspect} theme={theme} onToggleTheme={toggleTheme} />;
     }
