@@ -39,6 +39,7 @@ import { IntegrationHubView } from "@/components/IntegrationHubView";
 import { ModelStudioView } from "@/components/ModelStudioView";
 import { ProjectWorkspaceView } from "@/components/ProjectWorkspaceView";
 import { CustomDashboardView } from "@/components/CustomDashboardView";
+import { AgentStudioWorkspace } from "@/components/AgentStudioWorkspace";
 
 export default function EngineeringOSPage() {
   const [user, setUser] = useState<any | null>(null);
@@ -203,6 +204,8 @@ export default function EngineeringOSPage() {
         return <PluginsEcosystemView />;
       case "model-studio":
         return <ModelStudioView />;
+      case "agent-studio":
+        return <AgentStudioWorkspace />;
       default:
         return <GenericModuleView moduleId={activeModule} onInspectEntity={inspect} theme={theme} onToggleTheme={toggleTheme} />;
     }

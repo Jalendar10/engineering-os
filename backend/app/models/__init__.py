@@ -36,8 +36,30 @@ from app.models.project_workspace import (
     ProjectMember,
     Workspace,
 )
+from app.models.agent_studio import (
+    StudioAgent,
+    StudioAgentVersion,
+    StudioCheckpoint,
+    StudioDataset,
+    StudioExperiment,
+    StudioMemoryEntry,
+    StudioPrompt,
+    StudioReviewItem,
+    StudioSkill,
+    StudioThread,
+)
 
 __all__ = [
+    "StudioAgent",
+    "StudioAgentVersion",
+    "StudioCheckpoint",
+    "StudioDataset",
+    "StudioExperiment",
+    "StudioMemoryEntry",
+    "StudioPrompt",
+    "StudioReviewItem",
+    "StudioSkill",
+    "StudioThread",
     "Workspace",
     "DesignProject",
     "ProjectMember",

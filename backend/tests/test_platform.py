@@ -463,6 +463,74 @@ def test_acceptance_7_part_and_custom_dashboards(client):
     assert len(client.get("/api/v1/dashboards", headers=headers).json()) >= 1
 
 
+def test_agent_studio_section_30_acceptance(client):
+    token = get_token(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Steps 1-4: Create Architecture Review Agent with 9-node workflow & skills
+    ag = client.post(
+        "/api/v1/agent-studio/agents",
+        headers=headers,
+        json={
+            "name": "Architecture Review Agent",
+            "business_objective": "Review GitHub repository and propose architecture improvement",
+            "skills": ["architecture-analysis"],
+            "tools": ["github_repo_reader"],
+            "status": "active",
+        },
+    ).json()
+    agent_id, v1_id = ag["agent_id"], ag["version_id"]
+
+    # Step 5: Map repository.name -> project.repository_name
+    mapped = client.post(
+        "/api/v1/agent-studio/edge-mapping/test",
+        headers=headers,
+        json={"source_field": "repository.name", "target_field": "project.repository_name", "sample_payload": {"repository": {"name": "Jalendar10/engineering-os"}}},
+    ).json()
+    assert mapped["valid"] is True
+    assert mapped["mapped_value"] == "Jalendar10/engineering-os"
+
+    # Steps 6-10: Execute workflow, inspect GitHub node, checkpoints, state, diagram & diff
+    run_res = client.post(
+        f"/api/v1/agent-studio/agents/{agent_id}/run",
+        headers=headers,
+        json={"prompt": "Review this GitHub repository and propose an architecture improvement.", "repository_name": "Jalendar10/engineering-os"},
+    ).json()
+    assert len(run_res["checkpoints"]) == 9
+    thread_id = run_res["thread_id"]
+    cps = client.get(f"/api/v1/agent-studio/threads/{thread_id}/checkpoints", headers=headers).json()
+    gh_cp = next(c for c in cps if "github" in c["node_label"].lower())
+    assert gh_cp["tool_args"]["repository"] == "Jalendar10/engineering-os"
+    assert gh_cp["data_origin"] == "fixture_controlled"
+
+    # Replay from checkpoint preserves original & uses idempotent simulated tools
+    replay = client.post(f"/api/v1/agent-studio/threads/{thread_id}/replay", headers=headers).json()
+    assert replay["original_preserved"] is True
+
+    # Step 11: Save execution as dataset example
+    ds = client.post(
+        "/api/v1/agent-studio/datasets/examples",
+        headers=headers,
+        json={"dataset_name": "Architecture Review Eval Set", "input_prompt": "Review repo", "reference_output": run_res["assistant_reply"], "source_thread_id": thread_id},
+    ).json()
+    dataset_id = ds["dataset_id"]
+
+    # Steps 12-15: Create v2 agent, run v1 vs v2 experiment, inspect regression
+    v2 = client.post(
+        f"/api/v1/agent-studio/agents/{agent_id}/versions",
+        headers=headers,
+        json={"version_label": "v2", "system_prompt": "Be concise and structured (v2)."},
+    ).json()
+    exp = client.post(
+        "/api/v1/agent-studio/experiments/run",
+        headers=headers,
+        json={"name": "v1 vs v2 Arch Review", "dataset_id": dataset_id, "agent_v1_id": v1_id, "agent_v2_id": v2["version_id"]},
+    ).json()
+    assert exp["results"]["v2_avg_score"] > exp["results"]["v1_avg_score"]
+    assert exp["results"]["regressions"][0]["thread_id"] == thread_id
+
+
+
 
 
 
