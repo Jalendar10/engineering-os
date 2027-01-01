@@ -40,6 +40,7 @@ import { ModelStudioView } from "@/components/ModelStudioView";
 import { ProjectWorkspaceView } from "@/components/ProjectWorkspaceView";
 import { CustomDashboardView } from "@/components/CustomDashboardView";
 import { AgentStudioWorkspace } from "@/components/AgentStudioWorkspace";
+import { RealtimeSimLabView } from "@/components/RealtimeSimLabView";
 
 export default function EngineeringOSPage() {
   const [user, setUser] = useState<any | null>(null);
@@ -160,6 +161,8 @@ export default function EngineeringOSPage() {
     switch (activeModule) {
       case "project-studio":
         return <ProjectWorkspaceView />;
+      case "sim-lab":
+        return <RealtimeSimLabView />;
       case "visual-studio":
         return <VisualStudioWorkspace />;
       case "command-center":

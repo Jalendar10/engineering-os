@@ -13,6 +13,7 @@ export const NAV_GROUPS: NavGroup[] = ["Build", "Observe", "Connect", "Evaluate"
 export const NAV_ITEMS: NavItem[] = [
   // Build & Design (LangGraph Studio style)
   { id: "project-studio", code: "PW", label: "Project Workspace", group: "Build", fdeCore: true },
+  { id: "sim-lab", code: "SL", label: "Live Sim Lab", group: "Build", fdeCore: true },
   { id: "agent-studio", code: "AS", label: "Agent Studio", group: "Build", fdeCore: true },
   { id: "visual-studio", code: "VS", label: "Visual Studio", group: "Build", fdeCore: true },
   { id: "architecture", code: "AR", label: "System Architecture", group: "Build" },
